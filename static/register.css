@@ -1,0 +1,285 @@
+/* 🔹 Reset general */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* 🔹 Fondo principal */
+html, body {
+  height: 100%;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background-color: white;
+}
+
+/* 🔹 Contenedor principal */
+.container {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  min-height: 100vh;
+}
+
+/* 🔹 Panel blanco principal */
+.form-box {
+  flex: 1;
+  padding: 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+/* 🔹 Logo QR */
+.qr-icon {
+  width: 90px;
+  height: auto;
+  margin-bottom: 8px; 
+}
+
+/* 🔹 Título */
+.form-box h2 {
+  margin: 0 0 20px; 
+  font-size: 1.9rem;
+  color: #193148;
+  font-family: monospace;
+  text-align: center;
+}
+
+/* 🔹 Formulario */
+form {
+  width: 100%;
+  max-width: 400px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+label {
+  align-self: flex-start;
+  margin-bottom: 5px;
+  font-weight: 600;
+  color: #111;
+}
+
+input,
+select {
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 18px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 1rem;
+  outline: none;
+}
+
+button[type="submit"],
+.btn-secondary {
+  width: 100%;
+  max-width: 400px;
+  height: 46px; 
+  border-radius: 6px;
+  font-weight: bold;
+  font-size: 1rem;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: all 0.3s ease;
+}
+
+/* 🔹 Botón principal */
+button[type="submit"] {
+  background-color: #193148;
+  color: white;
+  border: none;
+}
+
+button[type="submit"]:hover {
+  background-color: #14263a;
+}
+
+/* 🔹 Botón secundario */
+.btn-secondary {
+  background-color: transparent;
+  color: #193148;
+  border: 2px solid #193148;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-secondary i {
+  margin-right: 8px;
+  font-size: 1rem;
+}
+
+.btn-secondary:hover {
+  background-color: #193148;
+  color: white;
+}
+
+/* 🔹 Contenedor de botones extra */
+.extra-buttons {
+  margin-top: 20px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* 🔹 Panel azul lateral */
+.blue-panel {
+  width: 200px;
+  background-color: #193148;
+  flex-shrink: 0;
+}
+
+/* 🔹 Texto de iniciar sesión */
+.login-text {
+  margin-top: 15px;
+  font-size: 0.95rem;
+  color: #333;
+  text-align: center;
+}
+
+.login-link {
+  color: #193148;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.login-link:hover {
+  text-decoration: underline;
+}
+
+/* 📱 Ajuste responsive: el panel azul se reduce */
+@media (max-width: 768px) {
+  .blue-panel {
+    width: 80px;
+  }
+}
+
+/* === MODAL DEL ROSTRO === */
+.modal {
+  display: none;
+  position: fixed;
+  z-index: 2000;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.6);
+  justify-content: center;
+  align-items: center;
+}
+
+.modal.show {
+  display: flex !important;
+}
+
+.modal-content {
+  background: white;
+  padding: 18px;
+  border-radius: 10px;
+  width: 360px;
+  max-width: 95%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.modal-header {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.close-btn {
+  background: none;
+  border: none;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.controls {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+  width: 100%;
+}
+
+#video {
+  width: 100%;
+  max-width: 320px;
+  border-radius: 6px;
+  background: black;
+}
+
+#snapshot {
+  width: 150px;
+  border-radius: 6px;
+}
+
+#faceStatus {
+  font-size: 13px;
+  color: #193148;
+  text-align: center;
+}
+
+/*nuevo*/
+.camera-wrapper {
+    position: relative;
+    width: 480px;
+    height: 360px;
+    margin-bottom: 12px;
+}
+
+#video, #faceOverlay {
+    width: 100%;
+    height: 100%;
+    border-radius: 10px;
+}
+
+#faceOverlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+}
+
+.toast {
+    display: none;
+    position: fixed;
+    bottom: 40px;
+    right: 20px;
+    background: #4CAF50;
+    color: #fff;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-weight: bold;
+    animation: fadeInOut 3s ease;
+    z-index: 999999
+}
+@keyframes fadeInOut {
+    0% { opacity:0; transform:translateY(20px); }
+    10% { opacity:1; transform:translateY(0); }
+    90% { opacity:1; }
+    100% { opacity:0; transform:translateY(20px); }
+}
+
+/* Popup confirmación para cambiar foto */
+#confirmModal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, .65);
+    justify-content: center;
+    align-items: center;
+    z-index: 3000;
+}
+
+#confirmModal.show {
+    display: flex;
+}

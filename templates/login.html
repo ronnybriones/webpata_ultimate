@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Iniciar Sesión - P.A.T.A</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='estilos.css') }}" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+</head>
+
+<body class="login-body">
+  <div class="login-container">
+
+    <!-- Decoraciones -->
+    <div class="decoracion">
+      <img src="{{ url_for('static', filename='Resource/circulo.png') }}" class="circulo">
+      <img src="{{ url_for('static', filename='Resource/circulo_entrecortado.png') }}" class="circulo-entrecortado">
+      <img src="{{ url_for('static', filename='Resource/triangulos.png') }}" class="triangulos">
+    </div>
+
+    <!-- Logo -->
+    <img src="{{ url_for('static', filename='Resource/qr_code_placeholder.png') }}" alt="Logo QR" class="logo-img" style="width: 200px;"/>
+    <h1 class="titulo-login">P.A.T.A</h1>
+
+    <!-- Formulario -->
+    <form id="loginForm" class="login-form">
+      <label class="form-label bold">Email</label>
+      <input type="email" id="email" class="form-control" placeholder="correo@example.com" required />
+
+      <label class="form-label bold">Contraseña</label>
+      <input type="password" id="password" class="form-control" placeholder="Contraseña" required />
+
+      <div class="recordarme-container">
+        <input type="checkbox" id="remember-me" />
+        <label for="remember-me">Recuérdame</label>
+      </div>
+
+      <button type="submit" class="btn-login">Iniciar Sesión</button>
+
+      <!-- Botón rostro -->
+      <button id="openModalBtn" type="button" class="btn-rostro">
+        <i class="fas fa-camera"></i> Iniciar sesión con rostro
+      </button>
+
+      <a href="/registro" class="btn-crear">Crear Cuenta</a>
+      <a href="#" class="olvidaste">¿Olvidaste tu contraseña?</a>
+
+    </form>
+  </div>
+
+  <!-- ================= POPUP DE VERIFICACIÓN FACIAL ================= -->
+  <div id="popupModal" class="modal">
+    <div class="modal-content">
+
+      <h3>Verificación Facial</h3>
+
+      <video id="video" autoplay playsinline></video>
+      <img id="snapshot" alt="Captura" />
+
+      <!-- Único botón -->
+      <button id="closeModalBtn" class="btn-rostro">Cerrar</button>
+
+      <div id="faceStatus" style="margin-top:10px;"></div>
+    </div>
+  </div>
+
+  <!-- ================== LÓGICA DEL LOGIN JS (MISMO QUE TENÍAS) ================== -->
+  <script>
+    // ---------- LOGIN NORMAL ----------
+    document.getElementById('loginForm').addEventListener('submit', async function (event) {
+      event.preventDefault();
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+
+      const response = await fetch('/info-usuario', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      });
+
+      const data = await response.json();
+      data.success ? window.location.href = '/solicitar_codigo_QR' : showPopup("Credenciales incorrectas", true);
+    });
+
+    // ====================== VERIFICACIÓN FACIAL ======================
+    const modal = document.getElementById('popupModal');
+    const openModalBtn = document.getElementById('openModalBtn');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    const video = document.getElementById('video');
+    const snapshot = document.getElementById('snapshot');
+    let stream = null;
+    let scanInterval = null;
+
+    openModalBtn.addEventListener('click', openFaceLogin);
+    closeModalBtn.addEventListener('click', closeFaceLogin);
+
+    function openFaceLogin() {
+      modal.classList.add('show');
+      startCamera();
+    }
+
+    async function startCamera() {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { width: 300, height: 230 }
+        });
+
+        video.srcObject = stream;
+        video.style.display = "block";
+        snapshot.style.display = "none";
+
+        // Enviar captura cada 1.5 seg automáticamente
+        scanInterval = setInterval(captureAndVerifyFace, 1500);
+
+      } catch (err) {
+        showPopup("❌ No se pudo acceder a la cámara", true);
+      }
+    }
+
+    async function captureAndVerifyFace() {
+      if (!stream) return;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      canvas.getContext('2d').drawImage(video, 0, 0);
+
+      const imageData = canvas.toDataURL('image/png');
+
+      const res = await fetch("/verificar_rostro", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ image: imageData })
+      });
+
+      const data = await res.json();
+
+      if (data.matched) {
+        showPopup("Rostro verificado");
+        closeFaceLogin();
+        setTimeout(() => window.location.href = "/solicitar_codigo_QR", 300);
+      }
+    }
+
+    function closeFaceLogin() {
+      modal.classList.remove("show");
+
+      if (scanInterval) clearInterval(scanInterval);
+
+      if (stream) {
+        stream.getTracks().forEach(t => t.stop());
+        stream = null;
+      }
+
+      video.srcObject = null;
+    }
+
+
+    // -------- POPUP GLOBAL (reutilizable) --------
+    function showPopup(msg, isError = false) {
+      const popup = document.createElement("div");
+      popup.className = "popup " + (isError ? "error" : "success");
+      popup.textContent = msg;
+      document.body.appendChild(popup);
+
+      setTimeout(() => popup.classList.add("show"), 10);
+      setTimeout(() => {
+        popup.classList.remove("show");
+        setTimeout(() => popup.remove(), 300);
+      }, 2600);
+    }
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>P.A.T.A - Crear Cuenta</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='register.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+
+<div class="container">
+    <div class="form-box">
+
+        <img src="{{ url_for('static', filename='Resource/qr_code_placeholder.png') }}" class="qr-icon" style="width: 200px;">
+        <h2>Crear cuenta</h2>
+
+        <form id="registroForm">
+            <label>Nombre:</label>
+            <input type="text" id="nombre" required>
+
+            <label>Apellidos:</label>
+            <input type="text" id="apellido" required>
+
+            <label>Edad:</label>
+            <input type="number" id="edad" min="0" required>
+
+            <label>¿Tiene algún tipo de discapacidad?</label>
+            <select id="discapacidad" required>
+                <option value="Ninguna" selected>Ninguna</option>
+                <option value="Discapacidad Física">Física</option>
+                <option value="Discapacidad Visual">Visual</option>
+                <option value="Discapacidad Auditiva">Auditiva</option>
+                <option value="Discapacidad Intelectual">Intelectual</option>
+            </select>
+
+            <label>Correo:</label>
+            <input type="email" id="email" required>
+
+            <label>Contraseña:</label>
+            <input type="password" id="password" required>
+
+            <button type="submit" class="btn-primary">Registrarse</button>
+        </form>
+
+        <div class="extra-buttons">
+            <button id="openFaceModalBtn" type="button" class="btn-secondary">
+                <i class="fa-solid fa-camera"></i> Capturar rostro (opcional)
+            </button>
+
+            <p class="login-text">
+                ¿Ya tienes cuenta?
+                <a href="/" class="login-link">Iniciar sesión</a>
+            </p>
+        </div>
+
+    </div>
+    <div class="blue-panel"></div>
+</div>
+
+
+<!-- ✅ MODAL PARA CAPTURAR ROSTRO (SIN BOTÓN X) -->
+<div id="faceModal" class="modal">
+    <div class="modal-content">
+
+        <h3>Registrar rostro</h3>
+
+        <video id="video" autoplay playsinline></video>
+        <img id="snapshot" alt="snapshot"/>
+
+        <div class="controls">
+            <button id="captureBtn" class="btn-secondary">
+                <i class="fa-solid fa-camera"></i> Capturar rostro
+            </button>
+            <button id="stopCamBtn" class="btn-secondary">
+                <i class="fa-solid fa-xmark"></i> Cerrar
+            </button>
+        </div>
+    </div>
+</div>
+
+
+<!-- ✅ MODAL CONFIRMACIÓN PARA CAMBIAR FOTO -->
+<div id="confirmModal" class="modal">
+    <div class="modal-content">
+        <h3>Confirmación</h3>
+        <p>¿Deseas reemplazar la foto actual?</p>
+
+        <div class="controls">
+            <button id="confirmYes" class="btn-secondary">Sí, cambiar</button>
+            <button id="confirmNo" class="btn-secondary">Cancelar</button>
+        </div>
+    </div>
+</div>
+
+<!-- ✅ POPUP / TOAST -->
+<div id="toast" class="toast"></div>
+
+<!-- ✅ MODAL FINAL DE REGISTRO EXITOSO -->
+<div id="successModal" class="modal">
+    <div class="modal-content">
+        <h2>✅ Registro exitoso</h2>
+        <p>Serás redirigido en unos segundos...</p>
+    </div>
+</div>
+
+
+<script>
+let capturedImage = null;
+const video = document.getElementById("video");
+const snapshot = document.getElementById("snapshot");
+const faceModal = document.getElementById("faceModal");
+const openFaceModalBtn = document.getElementById("openFaceModalBtn");
+const captureBtn = document.getElementById("captureBtn");
+const stopCamBtn = document.getElementById("stopCamBtn");
+const confirmModal = document.getElementById("confirmModal");
+const confirmYes = document.getElementById("confirmYes");
+const confirmNo = document.getElementById("confirmNo");
+const toast = document.getElementById("toast");
+const successModal = document.getElementById("successModal");
+
+let currentStream = null;
+
+
+/* ✅ Mostrar toast (mensajes) */
+function showToast(message, type = "success") {
+    toast.textContent = message;
+    toast.style.background = type === "error" ? "#d9534f" : "#4CAF50";
+    toast.style.display = "block";
+
+    setTimeout(() => {
+        toast.style.display = "none";
+    }, 3000);
+}
+
+
+/* ✅ Abrir popup cámara */
+openFaceModalBtn.addEventListener("click", async () => {
+    faceModal.classList.add("show");
+
+    // asegurarse de que el botón esté habilitado al abrir
+    captureBtn.disabled = false;
+
+    if (capturedImage) {
+        snapshot.src = capturedImage;
+        snapshot.style.display = "block";
+        video.style.display = "none";
+        captureBtn.innerHTML = `<i class="fa-solid fa-camera"></i> Cambiar rostro`;
+    } else {
+        await startCamera();
+    }
+});
+
+/* ✅ Cerrar popup rostro */
+function closeModal() {
+    faceModal.classList.remove("show");
+    stopCamera();
+}
+stopCamBtn.addEventListener("click", closeModal);
+
+
+/* ✅ Activar cámara */
+async function startCamera() {
+    try {
+        currentStream = await navigator.mediaDevices.getUserMedia({ video: true });
+
+        video.srcObject = currentStream;
+        video.style.display = "block";
+        snapshot.style.display = "none";
+
+    } catch (err) {
+        showToast("No se pudo acceder a la cámara", "error");
+    }
+}
+
+/* ✅ Apagar cámara */
+function stopCamera() {
+    if (currentStream) {
+        currentStream.getTracks().forEach(track => track.stop());
+        currentStream = null;
+    }
+}
+
+/* ✅ Capturar rostro con mensaje de validación */
+async function captureFace() {
+    if (capturedImage) {
+        confirmModal.classList.add("show");
+        return;
+    }
+
+    // 🔒 Bloquear botón mientras se captura
+    captureBtn.disabled = true;
+    captureBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Validando rostro...`;
+
+    const canvas = document.createElement("canvas");
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    canvas.getContext("2d").drawImage(video, 0, 0);
+
+    const imageBase64 = canvas.toDataURL("image/png");
+
+    // ✅ Validar rostro con Python (sin cerrar popup todavía)
+    const response = await fetch("/validar_captura_rostro", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ image: imageBase64 })
+    });
+
+    const result = await response.json();
+
+    if (!result.success) {
+        showToast("⚠️ No se detectó rostro. Intenta nuevamente.", "error");
+
+        // 🔓 Restaurar botón
+        captureBtn.disabled = false;
+        captureBtn.innerHTML = `<i class="fa-solid fa-camera"></i> Capturar rostro`;
+        return;
+    }
+
+    // ✅ SI SE DETECTA ROSTRO → guardar y cerrar popup
+    capturedImage = imageBase64;
+    snapshot.src = capturedImage;
+    snapshot.style.display = "block";
+    video.style.display = "none";
+    showToast("✅ Rostro registrado");
+
+    captureBtn.innerHTML = `<i class="fa-solid fa-camera"></i> Cambiar rostro`;
+
+    // habilitar el botón para futuros cambios
+    captureBtn.disabled = false;
+
+    faceModal.classList.remove("show");
+    stopCamera();
+}
+
+
+
+captureBtn.addEventListener("click", captureFace);
+
+/* ✅ Capturar con ENTER */
+document.addEventListener("keydown", (event) => {
+    if (faceModal.classList.contains("show") && event.key === "Enter") {
+        captureFace();
+    }
+});
+
+
+/* ✅ Confirmar cambiar foto */
+confirmYes.addEventListener("click", () => {
+    confirmModal.classList.remove("show");
+    capturedImage = null;
+
+    // habilitar y arrancar cámara para reemplazar la foto
+    captureBtn.disabled = false;
+    startCamera();
+
+    captureBtn.innerHTML = `<i class="fa-solid fa-camera"></i> Capturar rostro`;
+});
+
+/* ❌ Cancelar cambio */
+confirmNo.addEventListener("click", () => {
+    confirmModal.classList.remove("show");
+});
+
+
+/* ✅ Enviar registro al backend */
+document.getElementById("registroForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const data = {
+        nombre: nombre.value,
+        apellido: apellido.value,
+        edad: edad.value,
+        discapacidad: discapacidad.value,
+        email: email.value,
+        password: password.value,
+        rostro: capturedImage ?? null
+    };
+
+    const response = await fetch("/registrar", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+    });
+
+    const result = await response.json();
+
+    if (result.success) {
+        successModal.classList.add("show");
+
+        setTimeout(() => {
+            window.location.href = "/";
+        }, 5000);
+
+    } else {
+        showToast("⚠️ " + result.message, "error");
+    }
+});
+</script>
+
+</body>
+</html>

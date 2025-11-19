@@ -1,0 +1,13 @@
+Flask
+flask_mysqldb
+opencv-python-headless
+face_recognition
+cmake
+dlib
+reportlab
+qrcode
+Pillow
+numpy
+bcrypt
+python-dotenv
+gunicorn

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>P.A.T.A - Información del Usuario</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='estilos.css') }}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body class="info-body">
+
+  <div class="info-container">
+    <img src="{{ url_for('static', filename='Resource/User.png') }}" alt="User" class="qr-icon">
+    <h2>Información Personal</h2>
+
+    <form id="form-info" action="{{ url_for('actualizar_usuario') }}" method="POST">
+      <div class="mb-3">
+        <label for="nombre" class="form-label">Nombre</label>
+        <input type="text" class="form-control" name="nombre" value="{{ usuario.nombre }}">
+      </div>
+
+      <div class="mb-3">
+        <label for="apellido" class="form-label">Apellido</label>
+        <input type="text" class="form-control" name="apellido" value="{{ usuario.apellido }}">
+      </div>
+
+      <div class="mb-3">
+        <label for="correo" class="form-label">Correo</label>
+        <input type="email" class="form-control" name="correo" value="{{ usuario.email }}">
+      </div>
+
+      <p><strong>Discapacidad:</strong> {{ usuario.discapacidad or "Ninguna" }}</p>
+      <p><strong>Tercera Edad:</strong> {{ "Sí" if usuario.edad >= 65 else "No" }}</p>
+
+      <div class="btn-group-info">
+        <button type="button" class="btn btn-light cancel-btn" onclick="window.location.href='{{ url_for('solicitar_codigo_QR') }}'">Cancelar</button>
+        <button type="submit" class="btn btn-success" id="guardarBtn">Guardar</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="popup" class="popup"></div>
+
+  <script>
+    function showPopup(message, isError = false) {
+      const popup = document.getElementById("popup");
+      popup.textContent = message;
+      popup.className = "popup show" + (isError ? " error" : "");
+      setTimeout(() => popup.className = "popup", 3000);
+    }
+
+    document.getElementById("form-info").addEventListener("submit", (e) => {
+      e.preventDefault();
+
+      const nombre = document.querySelector("input[name='nombre']").value;
+      const apellido = document.querySelector("input[name='apellido']").value;
+      const correo = document.querySelector("input[name='correo']").value;
+
+      fetch("{{ url_for('actualizar_usuario') }}", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Requested-With": "XMLHttpRequest"
+        },
+        body: JSON.stringify({ nombre, apellido, correo })
+      })
+      .then(res => res.json())
+      .then(data => {
+        showPopup(data.message, !data.success);
+      })
+      .catch(err => {
+        console.error(err);
+        showPopup("Error al actualizar", true);
+      });
+    });
+  </script>
+</body>
+</html>
+

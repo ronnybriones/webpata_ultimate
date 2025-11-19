@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>P.A.TA - Información del Usuario</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='estilos.css') }}" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<div id="popup" class="popup"></div>
+<body>
+
+  <div class="full-page">
+
+    <!-- PANEL BLANCO -->
+    <div class="left-panel">
+      <div class="contenido-central">
+
+        <img src="{{ url_for('static', filename='Resource/qr_code_placeholder.png') }}" alt="QR" class="qr-icon" style="width: 200px;">
+        <h2>Selecciona tu ruta</h2>
+
+        <!-- FORMULARIO PARA GENERAR QR -->
+        <form action="{{ url_for('generar_qr') }}" method="POST">
+
+          <div class="mb-3">
+            <label for="parada-select" class="form-label-left">Punto de parada</label>
+            <select id="parada-select" name="punto-parada" class="form-select" required>
+              <option selected disabled>Escoge tu punto de parada</option>
+              {% for punto in puntos %}
+              <option value="{{ punto[0] }}">{{ punto[1] }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label for="ruta-select" class="form-label-left">Ruta de bus</label>
+            <select id="ruta-select" name="ruta-bus" class="form-select" required>
+              <option selected disabled>Escoge la ruta del bus</option>
+              {% for ruta in rutas %}
+              <option value="{{ ruta[0] }}">{{ ruta[1] }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <button type="submit" class="btn qr-btn">Generar QR</button>
+        </form>
+
+        <button id="toggleForm" class="btn editar-btn">
+          <i class="fa fa-edit"></i> Editar mi información
+        </button>
+
+        <button class="btn historial-btn" onclick="window.location.href='{{ url_for('historial_qr') }}'">
+          <i class="fa fa-clock"></i> Ver historial QR
+        </button>
+      </div>
+
+      <!-- BOTÓN DE CERRAR SESIÓN -->
+      <div class="logout-container">
+        <a href="{{ url_for('logout') }}" class="btn logout-btn">
+          <i class="fas fa-sign-out-alt"></i> Cerrar sesión
+        </a>
+      </div>
+
+    </div> <!-- FIN PANEL IZQUIERDO -->
+
+
+    <!-- PANEL AZUL - INFORMACIÓN DEL USUARIO -->
+    <div class="right-panel" id="formPanel">
+      <div class="panel-azul">
+        <img src="{{ url_for('static', filename='Resource/User.png') }}" alt="User" class="qr-icon">
+
+        <h4>Información Personal</h4>
+
+        <!-- FORMULARIO EDITAR (SE PODRÁ POSTEAR DESPUÉS) -->
+        <form action="{{ url_for('actualizar_usuario') }}" method="POST">
+
+            <div class="mb-3">
+                <label for="nombre" class="form-label">Nombre</label>
+                <input type="text" class="form-control" name="nombre" value="{{ usuario.nombre }}">
+            </div>
+
+            <div class="mb-3">
+                <label for="apellido" class="form-label">Apellido</label>
+                <input type="text" class="form-control" name="apellido" value="{{ usuario.apellido }}">
+            </div>
+
+            <div class="mb-3">
+                <label for="correo" class="form-label">Correo</label>
+                <input type="email" class="form-control" name="correo" value="{{ usuario.email }}">
+            </div>
+            
+            <p><strong>Discapacidad:</strong> {{ usuario.discapacidad or "Ninguna" }}</p>
+            <p><strong>Tercera Edad:</strong> {{ "Si" if usuario.edad >= 65 else "No" }}</p>
+
+            <div class="d-flex justify-content-between bottoms-pa">
+                <button type="button" class="btn btn-light cancel-btn">Cancelar</button>
+                <button type="button" class="btn btn-success" id="guardarBtn">Guardar</button>
+            </div>
+
+        </form>
+      </div>
+    </div>
+
+  </div><!-- FIN full-page -->
+
+
+<script>
+  const toggleBtn = document.getElementById("toggleForm");
+  const rightPanel = document.getElementById("formPanel");
+  const leftPanel = document.querySelector(".left-panel");
+
+  toggleBtn.addEventListener("click", () => {
+    rightPanel.classList.toggle("show-panel");
+    leftPanel.classList.toggle("shrink-panel");
+  });
+
+  document.querySelector(".cancel-btn").addEventListener("click", () => {
+    rightPanel.classList.remove("show-panel");
+    leftPanel.classList.remove("shrink-panel");
+  });
+</script>
+<script>
+function showPopup(message, isError=false){
+    const popup = document.getElementById("popup");
+    popup.textContent = message;
+    popup.className = "popup show" + (isError ? " error" : "");
+    setTimeout(() => {
+        popup.className = "popup";
+    }, 3000);
+}
+
+document.querySelector(".btn-success").addEventListener("click", (e) => {
+    e.preventDefault(); // evitar envío normal del form
+
+    const nombre = document.querySelector("input[name='nombre']").value;
+    const apellido = document.querySelector("input[name='apellido']").value;
+    const correo = document.querySelector("input[name='correo']").value;
+
+    fetch("{{ url_for('actualizar_usuario') }}", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "X-Requested-With": "XMLHttpRequest"
+        },
+        body: JSON.stringify({ nombre, apellido, correo })
+    })
+    .then(res => res.json())
+    .then(data => {
+        if(data.success){
+            showPopup(data.message, false);
+
+            // Actualizamos los valores del formulario con los datos que regresó la API
+            document.querySelector("input[name='nombre']").value = data.usuario.nombre;
+            document.querySelector("input[name='apellido']").value = data.usuario.apellido;
+            document.querySelector("input[name='correo']").value = data.usuario.correo;
+        } else {
+            showPopup(data.message, true);
+        }
+    })
+    .catch(err => {
+        console.error(err);
+        showPopup("Error al actualizar", true);
+    });
+});
+</script>
+<script>
+// Capturamos el formulario de generación de QR
+const qrForm = document.querySelector("form[action='{{ url_for('generar_qr') }}']");
+const paradaSelect = document.getElementById("parada-select");
+const rutaSelect = document.getElementById("ruta-select");
+
+qrForm.addEventListener("submit", (e) => {
+    // Validamos que haya seleccionado ruta y parada
+    if (!paradaSelect.value || !rutaSelect.value || 
+        paradaSelect.value === "Escoge tu punto de parada" || 
+        rutaSelect.value === "Escoge la ruta del bus") {
+        e.preventDefault(); // evitamos enviar el formulario
+        showPopup("⚠️ Debes seleccionar una ruta y un punto de parada", true);
+        return false;
+    }
+});
+</script>
+</body>
+</html>

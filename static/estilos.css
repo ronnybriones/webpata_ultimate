@@ -1,0 +1,520 @@
+/* =========================
+   estilos.css - login + index
+   ========================= */
+
+/* -------- RESET -------- */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  height: 100%;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background-color: #ffffff;
+  overflow-x: hidden;
+  color: #0d263b;
+}
+
+/* =========================
+   INDEX
+   ========================= */
+
+.full-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* PANEL BLANCO */
+.left-panel {
+  background-color: #ffffff;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between; /* mantiene logout al fondo */
+  align-items: center;
+  transition: width 0.5s ease, transform 0.5s ease;
+  padding: 20px;
+  position: relative;
+}
+
+.left-panel.shrink-panel {
+  transform: translateX(-25%);
+  width: 75%;
+}
+
+.contenido-central {
+  text-align: center;
+  max-width: 400px;
+  width: 100%;
+  flex-grow: 1; /* deja espacio para el logout */
+}
+
+/* Títulos */
+h2 {
+  font-size: 1.7rem;
+  margin-bottom: 25px;
+  color: #0d263b;
+  font-family: monospace;
+}
+
+/* Labels e inputs */
+.form-label-left, .form-label {
+  font-size: 0.95rem;
+  margin-bottom: 5px;
+  color: #0d263b;
+  display: block;
+  text-align: left;
+  font-weight: 600;
+}
+
+.form-select, .form-control {
+  width: 100%;
+  border-radius: 5px;
+  border: 1px solid #ccc;
+  padding: 0.5rem 0.8rem;
+  font-size: 1rem;
+  outline: none;
+}
+
+.form-select:focus, .form-control:focus {
+  border-color: #193148;
+  box-shadow: 0 0 0 3px rgba(25,49,72,0.1);
+}
+
+.mb-3 {
+  margin-bottom: 18px;
+}
+
+/* -------------------------
+   BOTONES GENERALES
+   ------------------------- */
+.btn, .btn-login, .btn-crear, .btn-rostro, .logout-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 400px;
+  height: 46px;
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: 1rem;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s;
+}
+
+/* BOTÓN GENERAR QR */
+.btn.qr-btn {
+  background-color: #ffffff;
+  color: #0d263b;
+  border: 1.5px solid #193148;
+  margin-top: 10px;
+}
+.btn.qr-btn:hover { 
+  background-color: #193148;
+  color: #ffffff;}
+
+/* BOTÓN EDITAR */
+.editar-btn {
+  background-color: #ffffff;
+  color: #193148;
+  border: 1.5px solid #193148;
+  margin-top: 15px;
+}
+.editar-btn:hover {
+  background-color: #193148;
+  color: #ffffff;
+}
+
+/* BOTÓN HISTORIAL */
+.historial-btn {
+  background-color: transparent;
+  color: #193148;
+  border: 1.5px solid #193148;
+  margin-top: 15px;
+}
+.historial-btn:hover {
+  background-color: #193148;
+  color: #ffffff;
+}
+
+/* BOTÓN CERRAR SESIÓN */
+.logout-container {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  padding: 15px 0 25px;
+  background-color: #fff;
+}
+
+.logout-btn {
+  background-color: #b3261e;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  height: 46px;
+  width: 100%;
+  max-width: 400px;
+  font-weight: 700;
+  font-size: 1rem;
+  transition: background-color 0.3s ease;
+}
+.logout-btn:hover { background-color: #931d16; }
+
+/* PANEL AZUL */
+.right-panel {
+  background-color: #193148;
+  width: 50%;
+  height: 100vh;
+  position: absolute;
+  top: 0;
+  right: 0;
+  transform: translateX(100%);
+  transition: transform 0.5s ease;
+  color: white;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.right-panel.show-panel { transform: translateX(0%); }
+
+/* =========================
+   Alineación perfecta botones panel azul
+   ========================= */
+.panel-azul form {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.bottoms-pa {
+ margin-top: 0px;
+}
+
+.panel-azul input,
+.panel-azul .form-control,
+.panel-azul .form-select {
+  width: 100%;
+  max-width: 100%;
+  margin-bottom: 12px;
+  box-sizing: border-box;
+}
+
+/* Botones: mismo ancho, alineados con los inputs */
+.panel-azul .btn-success,
+.panel-azul .btn-light,
+.panel-azul .cancel-btn {
+  width: 100%;
+  max-width: 100%;
+  display: block;
+  margin: 6px 0;
+  height: 46px;
+  font-size: 1rem;
+  border-radius: 6px;
+  box-sizing: border-box;
+}
+
+/* Opcional: si quieres igualar el espacio del contenedor con los inputs */
+.panel-azul .btn-success,
+.panel-azul .btn-light {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.panel-azul {
+  width: 100%;
+  max-width: 450px;
+  padding: 25px;
+}
+
+.panel-azul .qr-icon {
+  width: 60px;
+  margin-bottom: 20px;
+}
+
+.panel-azul h4 {
+  font-weight: bold;
+  margin-bottom: 20px;
+  font-size: 1.5rem;
+}
+
+.panel-azul .form-label {
+  color: #ffffff;
+  margin-bottom: 6px;
+  font-size: 0.95rem;
+}
+
+/* Botones del panel azul con espacio */
+.panel-azul .btn-light,
+.panel-azul .btn-success,
+.panel-azul .cancel-btn {
+  margin: 10px 0;
+  width: 100%;
+}
+
+/* Botones de acción */
+.btn-success { background-color: #00c853; border: none; color: white; }
+.btn-success:hover { background-color: #00b34a; }
+
+.btn-light, .cancel-btn {
+  background-color: #ffffff;
+  color: #193148;
+  border: 1px solid #ccc;
+}
+.btn-light:hover, .cancel-btn:hover { background-color: #f0f0f0; }
+
+/* =========================
+   LOGIN
+   ========================= */
+
+.login-body {
+  background-color: #ffffff;
+  background-image: url('Imagenes/fondo-login.png');
+  background-repeat: no-repeat;
+  background-size: cover;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+}
+
+.login-container {
+  text-align: center;
+  max-width: 380px;
+  width: 100%;
+  padding: 20px;
+  z-index: 1;
+}
+
+.logo-img {
+  width: 70px;
+  margin-bottom: 0.5rem;
+}
+
+.titulo-login {
+  font-size: 3.6rem;
+  margin-bottom: 1.5rem;
+  font-weight: bold;
+  letter-spacing: 0.5rem;
+  color: #0d263b;
+  font-family: monospace;
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.recordarme-container {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: center;
+  font-size: 0.85rem;
+  color: #0d263b;
+}
+
+/* Botones login */
+.btn-login, .btn-crear {
+  background-color: transparent;
+  color: #0d263b;
+  border: 2px solid #0d263b;
+}
+.btn-login:hover, .btn-crear:hover { 
+  background-color: #0d263b;
+  color: #ffffff; }
+
+/* Rostro */
+.btn-rostro {
+  background-color: transparent;
+  color: #0d263b;
+  border: 2px solid #0d263b;
+}
+.btn-rostro:hover {
+  background-color: #0d263b;
+  color: #ffffff;
+}
+
+.olvidaste {
+  font-size: 0.85rem;
+  color: #0d263b;
+  margin-top: 10px;
+  display: inline-block;
+  text-decoration: none;
+}
+.olvidaste:hover { text-decoration: underline; }
+
+/* Decoración de fondo login */
+.decoracion img {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  transition: all 0.3s ease;
+}
+.circulo { top: 0; left: 0; height: 80vh; }
+.circulo-entrecortado { top: 0; right: 0; width: 380px; }
+.triangulos { bottom: 0; right: 0; width: 300px; }
+
+/* =========================
+   RESPONSIVE
+   ========================= */
+
+@media (max-width: 768px) {
+  .right-panel {
+    width: 100%;
+    height: 100vh;
+    transform: translateY(100%);
+    top: auto;
+    bottom: 0;
+    right: 0;
+  }
+
+  .right-panel.show-panel {
+    transform: translateY(0);
+  }
+
+  .left-panel.shrink-panel {
+    transform: none;
+    width: 100%;
+  }
+
+  .panel-azul { 
+    max-width: 100%;
+    height: 100%;
+    overflow-y: auto; 
+  }
+
+    .circulo {
+    height: 60vh;
+    opacity: 0.5;
+  }
+
+  .circulo-entrecortado {
+    width: 250px;
+    opacity: 0.4;
+  }
+
+  .triangulos {
+    width: 220px;
+    opacity: 0.5;
+  }
+}
+
+@media (max-width: 640px) {
+  .qr-icon { width: 120px; }
+  h2 { font-size: 1.45rem; }
+  .btn, .logout-btn { height: 44px; font-size: 0.95rem; }
+}
+
+@media (max-width: 420px) {
+  .contenido-central { padding: 0 12px; }
+  .btn, .logout-btn { height: 42px; font-size: 0.9rem; }
+}
+
+@media (max-width: 480px) {
+  /* En móviles pequeños, ocultar decoraciones */
+  .decoracion img {
+    display: none;
+  }
+}
+
+
+/*popups*/
+.popup {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  background-color: #4caf50; /* verde por defecto */
+  color: white;
+  padding: 15px 20px;
+  border-radius: 8px;
+  box-shadow: 0 0 10px rgba(0,0,0,0.3);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  z-index: 1000;
+}
+
+.popup.show {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.popup.error {
+  background-color: #f44336; /* rojo para errores */
+}
+
+/* --------------- MODAL POPUP ---------------- */
+/* Oculto por defecto */
+.modal {
+  display: none;
+  position: fixed;
+  z-index: 999;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.5);
+  backdrop-filter: blur(4px);
+  justify-content: center;
+  align-items: center;
+}
+
+/* Cuando se activa con JS */
+.modal.show {
+  display: flex;
+}
+
+/* Caja blanca del popup */
+.modal-content {
+  background: white;
+  padding: 20px;
+  width: 380px;
+  max-width: 95%;
+  border-radius: 12px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* TAMAÑO CONTROLADO DEL VIDEO */
+#video {
+  width: 260px;        /* 👈 Ajusta el tamaño que quieras */
+  height: 200px;
+  background: #000;
+  border-radius: 10px;
+  margin-bottom: 12px;
+}
+
+/* TAMAÑO DE LA IMAGEN (captura) */
+#snapshot {
+  width: 260px;
+  height: 200px;
+  border-radius: 10px;
+  margin-bottom: 12px;
+  display: none;
+}
+
+/* Separación entre botones */
+.modal-content button {
+  margin-top: 6px;       /* 👈 separa hacia abajo */
+  width: 100%;           /* para que ocupen mismo ancho */
+}
+
+
+
+
+
+
+
+
