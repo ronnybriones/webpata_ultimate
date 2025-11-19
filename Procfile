@@ -1,1 +1,1 @@
-web: gunicorn webpwyta:app
+web: gunicorn webpayta:app

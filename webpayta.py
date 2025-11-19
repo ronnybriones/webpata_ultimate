@@ -24,7 +24,12 @@ app.config["MYSQL_PASSWORD"] = os.getenv("MYSQLPASSWORD")
 app.config["MYSQL_DB"] = os.getenv("MYSQLDATABASE")
 app.config["MYSQL_PORT"] = int(os.getenv("MYSQLPORT"))
 
-
+'''
+app.config['MYSQL_HOST'] = 'localhost'
+app.config['MYSQL_USER'] = 'root'
+app.config['MYSQL_PASSWORD'] = 'Ronny2003'
+app.config['MYSQL_DB'] = 'payta'
+'''
 mysql = MySQL(app)
 
 @app.route('/', methods=['GET'])
